@@ -38,7 +38,11 @@ process gff2bed {
         }
     ' \
     | sort -k1,1 -k2,2n \
-    > genes.bed
+    > temp.bed
+
+    cut -f10- < temp.bed | tr \$'\\t' ' ' > col10.txt
+
+    paste <(cut -f-9 < temp.bed) col10.txt > genes.bed
 
     """
 }

@@ -83,6 +83,8 @@ log.info """${pipeline_name}
    MAIN Workflow
 ========================================================================================
 */
+//include { ANALYSE_COLLAPSED_FASTQ; MERGE_COLLAPSED_FASTQ; ANALYSE_SEQUENCE_MATRIX; PLOT_UNIQUE_SEQUENCES; PLOT_READ_DISTRIBUTION } from './modules/analyse_collapsed_fastq.nf' // ADDED 16/04/2026 
+//include { COLLAPSE_FASTQ } from './modules/collapse_fastq.nf' // ADDED 13/04/26 CHANGE 2
 include { 
    annotate_nearest_gene;
    extract_peak_sequences;
@@ -223,6 +225,30 @@ workflow {
    )  // sample_id, [reads]
    trim_using_cutadapt.out.main.set { trimmed }
    trim_using_cutadapt.out.logs.set { trim_logs }
+
+   //COLLAPSE_FASTQ(trimmed) // ADDED 13/04/2026 CHANGE 4 
+
+   //COLLAPSE_FASTQ.out.collapsed // ADDED 16/04/2026 
+   //   | ANALYSE_COLLAPSED_FASTQ
+   //   | set { collapsed_tsv }
+   
+   //collapsed_tsv
+   //   .map { it[1] }
+   //   .collect()
+   //   | MERGE_COLLAPSED_FASTQ
+   
+   //MERGE_COLLAPSED_FASTQ.out.matrix
+   //   | ANALYSE_SEQUENCE_MATRIX
+   
+   //PLOT_UNIQUE_SEQUENCES(
+   //   MERGE_COLLAPSED_FASTQ.out.matrix,
+   //   Channel.value(file(params.sample_sheet))
+   //)
+
+   //PLOT_READ_DISTRIBUTION(
+   //   MERGE_COLLAPSED_FASTQ.out.matrix,
+   //   Channel.value(file(params.sample_sheet))
+   //)
 
    if ( params.mapper == "bowtie2" ) {
 
